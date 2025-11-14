@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "31286489274",
+    "project_id": "salido-ecommerce-2025-8b235",
+    "storage_bucket": "salido-ecommerce-2025-8b235.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:31286489274:android:a5012caf3f2d7236291283",
+        "android_client_info": {
+          "package_name": "com.example.ecommerce_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcHwHLsPW6hCzEAqbRkE54wa1uV6QvaQk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
