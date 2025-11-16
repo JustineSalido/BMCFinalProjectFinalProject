@@ -1,5 +1,6 @@
 import 'package:ecommerce_app/screens/home_screen.dart';
 import 'package:ecommerce_app/screens/login_screen.dart';
+import 'package:ecommerce_app/screens/splash_screen.dart'; // ✅ ADD THIS IMPORT
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -30,7 +31,7 @@ class AuthWrapper extends StatelessWidget {
         }
 
         // 6. If the snapshot has no data, no user is logged in
-        return const LoginScreen(); // Show the login screen
+        return const SplashScreen(); // ✅ CHANGED: Show the splash screen first
       },
     );
   }

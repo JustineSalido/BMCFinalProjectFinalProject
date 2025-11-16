@@ -1,137 +1,125 @@
 import 'package:flutter/material.dart';
 
-// GREEN COLOR CONSTANTS
-const Color kGreatGreen = Color(0xFF10B981);
-const Color kRichBlack = Color(0xFF1D1F24);
-const Color kLightGreen = Color(0xFF6EE7B7);
-
 class ProductCard extends StatelessWidget {
-  final String productName;
+  final String name;
   final double price;
   final String imageUrl;
+  final String imageAsset;
+  final String imageType;
   final VoidCallback onTap;
 
   const ProductCard({
-    super.key,
-    required this.productName,
+    Key? key,
+    required this.name,
     required this.price,
     required this.imageUrl,
+    required this.imageAsset,
+    required this.imageType,
     required this.onTap,
-  });
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: Colors.black, // ✅ BLACK BORDER
-            width: 1.0, // ✅ BORDER THICKNESS
-          ),
+      child: Card(
+        elevation: 2,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.2),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Card(
-            color: Colors.white, // ✅ WHITE CARD BACKGROUND
-            elevation: 0, // ✅ REMOVE CARD SHADOW SINCE WE HAVE CONTAINER BORDER
-            margin: EdgeInsets.zero, // ✅ REMOVE CARD MARGIN
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: SizedBox(
-              height: 220,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Image - Exactly half using Expanded
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: const Border(
-                          bottom: BorderSide(
-                            color: Colors.black, // ✅ BLACK BORDER BETWEEN IMAGE AND TEXT
-                            width: 1.0,
-                          ),
+        child: Container(
+          height: 200, // ✅ FIXED: Set fixed height to prevent overflow
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ✅ FIXED: Image container with fixed height
+              Container(
+                height: 120, // Fixed height for image
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                  color: Colors.grey[100],
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                  child: imageType == 'asset' && imageAsset.isNotEmpty
+                      ? Image.asset(
+                    imageAsset,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return _buildPlaceholderImage();
+                    },
+                  )
+                      : Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Center(
+                        child: CircularProgressIndicator(
+                          value: loadingProgress.expectedTotalBytes != null
+                              ? loadingProgress.cumulativeBytesLoaded /
+                              loadingProgress.expectedTotalBytes!
+                              : null,
                         ),
-                        color: Colors.grey[50],
-                      ),
-                      child: Image.network(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, loadingProgress) {
-                          if (loadingProgress == null) return child;
-                          return Center(
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(kGreatGreen), // ✅ GREEN LOADING
-                            ),
-                          );
-                        },
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: kLightGreen.withOpacity(0.3), // ✅ LIGHT GREEN FALLBACK
-                            child: Center(
-                              child: Icon(
-                                Icons.shopping_bag,
-                                size: 40,
-                                color: kGreatGreen, // ✅ GREEN ICON
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return _buildPlaceholderImage();
+                    },
                   ),
-
-                  // Text content - Exactly half using Expanded
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          // Product Name - BLACK
-                          Text(
-                            productName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 19,
-                              height: 1.3,
-                              color: Colors.black, // ✅ BLACK PRODUCT TITLE
-                            ),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-
-                          // Price - BLACK
-                          Text(
-                            '₱${price.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              fontSize: 19,
-                              color: Colors.black, // ✅ BLACK PRICE
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              // ✅ FIXED: Content with Expanded to fill remaining space
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Product Name
+                      Text(
+                        name,
+                        style: const TextStyle(
+                          fontSize: 12, // Smaller font
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      // Price - ALWAYS VISIBLE
+                      Text(
+                        '₱${price.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF10B981),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildPlaceholderImage() {
+    return Container(
+      color: Colors.grey[200],
+      child: const Icon(
+        Icons.shopping_bag_rounded,
+        size: 40,
+        color: Colors.grey,
       ),
     );
   }

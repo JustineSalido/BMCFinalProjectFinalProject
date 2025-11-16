@@ -5,37 +5,44 @@ import 'package:ecommerce_app/providers/cart_provider.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// --- ADD OUR NEW APP COLOR PALETTE ---
+// --- COLOR PALETTE ---
 const Color kRichBlack = Color(0xFF1D1F24);
 const Color kBrown = Color(0xFF8B5E3C);
 const Color kLightBrown = Color(0xFFD2B48C);
 const Color kOffWhite = Color(0xFFF8F4F0);
-// --- END OF COLOR PALETTE ---
 
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
 
-  await FirebaseAuth.instance.setPersistence(Persistence.LOCAL);
+    final cartProvider = CartProvider();
+    cartProvider.initializeAuthListener();
 
-  final cartProvider = CartProvider();
-  cartProvider.initializeAuthListener();
-
-  runApp(
-    ChangeNotifierProvider.value(
-      value: cartProvider,
-      child: const MyApp(),
-    ),
-  );
-
-  FlutterNativeSplash.remove();
+    runApp(
+      ChangeNotifierProvider.value(
+        value: cartProvider,
+        child: const MyApp(),
+      ),
+    );
+  } catch (e) {
+    print('Firebase initialization error: $e');
+    // Fallback: Run app without Firebase
+    runApp(
+      ChangeNotifierProvider.value(
+        value: CartProvider(),
+        child: const MyApp(),
+      ),
+    );
+  } finally {
+    FlutterNativeSplash.remove();
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -53,7 +60,7 @@ class MyApp extends StatelessWidget {
           primary: kBrown,
           onPrimary: Colors.white,
           secondary: kLightBrown,
-          surface: kOffWhite, // ✅ FIXED: Use surface instead of background
+          surface: kOffWhite,
         ),
         useMaterial3: true,
         scaffoldBackgroundColor: kOffWhite,
@@ -81,7 +88,7 @@ class MyApp extends StatelessWidget {
             borderSide: const BorderSide(color: kBrown, width: 2.0),
           ),
         ),
-        cardTheme: CardThemeData( // ✅ FIXED: CardThemeData instead of CardTheme
+        cardTheme: CardThemeData(
           elevation: 1,
           color: Colors.white,
           shape: RoundedRectangleBorder(

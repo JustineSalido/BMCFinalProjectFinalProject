@@ -41,10 +41,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final String name = widget.productData['name'];
-    final String description = widget.productData['description'];
-    final String imageUrl = widget.productData['imageUrl'];
-    final double price = widget.productData['price'];
+    // ✅ NULL-SAFE DATA EXTRACTION - FIXED THE ERROR
+    final String name = widget.productData['name']?.toString() ?? 'Product Name';
+    final String description = widget.productData['description']?.toString() ?? 'No description available';
+    final String imageUrl = widget.productData['imageUrl']?.toString() ?? '';
+    final double price = (widget.productData['price'] as num?)?.toDouble() ?? 0.0;
 
     final cart = Provider.of<CartProvider>(context, listen: false);
 
@@ -89,7 +90,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   bottomLeft: Radius.circular(20),
                   bottomRight: Radius.circular(20),
                 ),
-                child: Image.network(
+                child: imageUrl.isEmpty
+                    ? Container(
+                  height: 300,
+                  color: Color.lerp(kLightGreen, Colors.white, 0.7), // ✅ FIXED: Replaced withOpacity
+                  child: Center(
+                    child: Icon(
+                      Icons.shopping_bag,
+                      size: 100,
+                      color: kGreatGreen, // ✅ GREEN FALLBACK ICON
+                    ),
+                  ),
+                )
+                    : Image.network(
                   imageUrl,
                   height: 300,
                   fit: BoxFit.cover,
@@ -103,7 +116,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
                       height: 300,
-                      color: kLightGreen.withOpacity(0.3),
+                      color: Color.lerp(kLightGreen, Colors.white, 0.7), // ✅ FIXED: Replaced withOpacity
                       child: Center(
                         child: Icon(
                           Icons.shopping_bag,
@@ -280,7 +293,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       elevation: 3,
-                      shadowColor: kGreatGreen.withOpacity(0.3),
+                      shadowColor: Color.lerp(kGreatGreen, Colors.black, 0.3), // ✅ FIXED: Replaced withOpacity
                     ),
                   ),
                 ],

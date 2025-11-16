@@ -1,12 +1,12 @@
-import 'package:ecommerce_app/screens/profile_screen.dart';
+
+import 'package:ecommerce_app/screens/home_screen.dart'; // ✅ ADD IMPORT
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:ecommerce_app/screens/signup_screen.dart';
 
-// UPDATED COLOR CONSTANTS - BLUE THEME
+// GREEN COLOR CONSTANTS (ORIGINAL)
+const Color kLightGreen = Color(0xFF6EE7B7);
 const Color kRichBlack = Color(0xFF1D1F24);
-const Color kGreatBlue = Color(0xFF2563EB); // Beautiful blue color
-const Color kLightBlue = Color(0xFF60A5FA); // Light blue accent
 const Color kOffWhite = Color(0xFFF8F4F0);
 
 class LoginScreen extends StatefulWidget {
@@ -40,10 +40,19 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      await _auth.signInWithEmailAndPassword(
+      final UserCredential userCredential = await _auth.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
+
+      // ✅ ADD NAVIGATION AFTER SUCCESSFUL LOGIN
+      if (userCredential.user != null) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => HomeScreen(),
+          ),
+        );
+      }
 
     } on FirebaseAuthException catch (e) {
       String message = 'An error occurred';
@@ -83,19 +92,19 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kOffWhite, // ✅ SET BACKGROUND COLOR
+      backgroundColor: kOffWhite,
       appBar: AppBar(
         title: const Text(
           'Login',
           style: TextStyle(
-            color: kRichBlack, // ✅ DARK TEXT COLOR
+            color: kRichBlack,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white, // ✅ WHITE APP BAR
-        foregroundColor: kGreatBlue, // ✅ BLUE BACK BUTTON
+        backgroundColor: Colors.lightBlue,
+        foregroundColor: Colors.lightBlue,
         elevation: 0,
-        iconTheme: const IconThemeData(color: kGreatBlue), // ✅ BLUE ICONS
+        iconTheme: const IconThemeData(color: Colors.green),
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -105,38 +114,36 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Optional: Add a logo or welcome image
                 Container(
                   height: 150,
                   margin: const EdgeInsets.only(bottom: 30),
                   child: Image.asset(
-                    'assets/logo.png', // Add your logo asset
+                    'assets/images/appstore.png',
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) {
                       return Icon(
                         Icons.shopping_bag,
-                        size: 80,
-                        color: kGreatBlue, // ✅ BLUE ICON AS FALLBACK
+                        size: 130,
+                        color: Colors.lightBlue,
                       );
                     },
                   ),
                 ),
 
-                // Email Field
                 TextFormField(
                   controller: _emailController,
                   decoration: InputDecoration(
                     labelText: 'Email',
-                    labelStyle: const TextStyle(color: kGreatBlue), // ✅ BLUE LABEL
+                    labelStyle: const TextStyle(color: Colors.green),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: kLightBlue), // ✅ LIGHT BLUE BORDER
+                      borderSide: const BorderSide(color: kLightGreen),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: kGreatBlue, width: 2.0), // ✅ BLUE FOCUSED BORDER
+                      borderSide: const BorderSide(color: Colors.green, width: 2.0),
                     ),
-                    prefixIcon: const Icon(Icons.email, color: kGreatBlue), // ✅ BLUE ICON
+                    prefixIcon: const Icon(Icons.email, color: Colors.green),
                     filled: true,
                     fillColor: Colors.white,
                   ),
@@ -153,21 +160,20 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Password Field
                 TextFormField(
                   controller: _passwordController,
                   decoration: InputDecoration(
                     labelText: 'Password',
-                    labelStyle: const TextStyle(color: kGreatBlue), // ✅ BLUE LABEL
+                    labelStyle: const TextStyle(color: Colors.green),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: kLightBlue), // ✅ LIGHT BLUE BORDER
+                      borderSide: const BorderSide(color: kLightGreen),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: kGreatBlue, width: 2.0), // ✅ BLUE FOCUSED BORDER
+                      borderSide: const BorderSide(color: Colors.green, width: 2.0),
                     ),
-                    prefixIcon: const Icon(Icons.lock, color: kGreatBlue), // ✅ BLUE ICON
+                    prefixIcon: const Icon(Icons.lock, color: Colors.green),
                     filled: true,
                     fillColor: Colors.white,
                   ),
@@ -185,11 +191,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 30),
 
-                // Login Button
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: kGreatGreen, // ✅ BLUE BUTTON
-                    foregroundColor: Colors.white, // ✅ WHITE TEXT
+                    backgroundColor: Colors.lightBlue,
+                    foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(50),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -212,7 +217,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 20),
 
-                // Sign Up Button
                 TextButton(
                   onPressed: _isLoading
                       ? null
@@ -234,7 +238,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextSpan(
                           text: 'Sign Up',
                           style: TextStyle(
-                            color: kGreatBlue, // ✅ BLUE SIGN UP TEXT
+                            color: Colors.green,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),

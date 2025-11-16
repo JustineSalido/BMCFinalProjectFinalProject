@@ -1,5 +1,5 @@
 name: ecommerce_app
-description: "A new Flutter project."
+description: "Discover your next favorite book at J's Bookstore! Browse thousands of titles, enjoy personalized recommendations, and get fast delivery. The perfect reading companion for book enthusiasts."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -22,22 +22,31 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
-  flutter_launcher_icons: ^0.13.1  # ✅ ADD THIS LINE
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
+    - assets/images/appstore.png
+    - assets/images/desk_lamp.jpg
+    - assets/images/gaming_headset.jpg
+    - assets/images/laptop_stand.jpg
+    - assets/images/mechanical_keyboard.jpg
+    - assets/images/phone_holder.jpg
+    - assets/images/smart_watch.jpg
+    - assets/images/wireless_earbuds.jpg
+    - assets/images/wireless_mouse.jpg
 
-# ✅ ADD THIS SECTION FOR APP ICONS
-flutter_icons:
+# ✅ UPDATED: flutter_icons → flutter_launcher_icons
+flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/appstore.png"  # ✅ YOUR EXISTING ICON
-  adaptive_icon_background: "#FFFFFF"  # ✅ WHITE BACKGROUND
-  adaptive_icon_foreground: "assets/images/appstore.png"  # ✅ SAME ICON
+  image_path: "assets/images/appstore.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/appstore.png"
+  remove_alpha_ios: true  # ✅ ADDED FOR iOS
 
 flutter_native_splash:
   color: "#FFFFFF"

@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-// Import your custom screens and providers
-import 'package:ecommerce_app/screens/admin_panel_screen.dart';
+// Import your custom screens and providers - USE RELATIVE IMPORTS
+import 'admin_panel_screen.dart'; // ✅ FIXED: Changed to relative import
 import 'package:ecommerce_app/widgets/product_card.dart';
 import 'package:ecommerce_app/screens/product_detail_screen.dart';
 import 'package:ecommerce_app/providers/cart_provider.dart';
@@ -15,8 +15,8 @@ import 'package:ecommerce_app/widgets/notification_icon.dart';
 import 'package:ecommerce_app/screens/chat_screen.dart';
 
 // GREEN COLOR CONSTANTS
-const Color kGreatGreen = Color(0xFF10B981); // Beautiful green color
-const Color kRichBlack = Color(0xFF1D1F24); // Black for text
+const Color kGreatGreen = Color(0xFF10B981);
+const Color kRichBlack = Color(0xFF1D1F24);
 const Color kOffWhite = Color(0xFFF8F4F0);
 
 class HomeScreen extends StatefulWidget {
@@ -48,17 +48,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (doc.exists && doc.data() != null) {
         setState(() {
-          _userRole = doc.data()!['role'];
+          _userRole = doc.data()!['role'] ?? 'user';
         });
       }
-    } catch (e) {
-      // Remove print for production
-    }
-  }
-
-  Future<void> _signOut() async {
-    try {
-      await FirebaseAuth.instance.signOut();
     } catch (e) {
       // Remove print for production
     }
@@ -67,20 +59,44 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white, // ✅ WHITE BACKGROUND
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white, // ✅ WHITE APP BAR
-        foregroundColor: Colors.black, // ✅ BLACK ICONS
+        backgroundColor: Colors.lightBlueAccent,
+        foregroundColor: Colors.black,
         elevation: 0,
-        title: Image.asset(
-          'assets/images/appstore.png',
-          height: 40,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // ✅ ITO NA ANG IYONG LOGO - WITH ERROR HANDLING
+            Image.asset(
+              'assets/images/appstore.png',
+              height: 35,
+              width: 35,
+              errorBuilder: (context, error, stackTrace) {
+                // Fallback kung hindi makita ang logo
+                return Icon(
+                  Icons.shopping_bag,
+                  color: kGreatGreen,
+                  size: 32,
+                );
+              },
+            ),
+            SizedBox(width: 8),
+            Text(
+              'J\'s Bookstore',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: kRichBlack,
+              ),
+            ),
+          ],
         ),
         actions: [
           Consumer<CartProvider>(
             builder: (context, cart, child) {
               return Badge(
-                backgroundColor: kGreatGreen, // ✅ GREEN BADGE
+                backgroundColor: kGreatGreen,
                 textColor: Colors.white,
                 label: Text(
                   cart.itemCount.toString(),
@@ -93,11 +109,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.grey[50], // ✅ LIGHT GRAY BACKGROUND
+                    color: Colors.grey[50],
                   ),
                   child: IconButton(
                     icon: const Icon(
-                      Icons.shopping_cart_rounded, // ✅ ROUNDED CART ICON
+                      Icons.shopping_cart_rounded,
                       color: Colors.black,
                       size: 22,
                     ),
@@ -117,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.grey[50], // ✅ LIGHT GRAY BACKGROUND
+              color: Colors.grey[50],
             ),
             child: const NotificationIcon(),
           ),
@@ -125,11 +141,11 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.grey[50], // ✅ LIGHT GRAY BACKGROUND
+              color: Colors.grey[50],
             ),
             child: IconButton(
               icon: const Icon(
-                Icons.receipt_long_rounded, // ✅ ROUNDED ORDERS ICON
+                Icons.receipt_long_rounded,
                 color: Colors.black,
                 size: 22,
               ),
@@ -148,11 +164,11 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.grey[50], // ✅ LIGHT GRAY BACKGROUND
+                color: Colors.grey[50],
               ),
               child: IconButton(
                 icon: const Icon(
-                  Icons.admin_panel_settings_rounded, // ✅ ROUNDED ADMIN ICON
+                  Icons.admin_panel_settings_rounded,
                   color: Colors.black,
                   size: 22,
                 ),
@@ -160,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const AdminPanelScreen(),
+                      builder: (context) => const AdminPanelScreen(), // ✅ Now this will work
                     ),
                   );
                 },
@@ -171,11 +187,11 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.grey[50], // ✅ LIGHT GRAY BACKGROUND
+              color: Colors.grey[50],
             ),
             child: IconButton(
               icon: const Icon(
-                Icons.person_rounded, // ✅ ROUNDED PROFILE ICON
+                Icons.person_rounded,
                 color: Colors.black,
                 size: 22,
               ),
@@ -195,13 +211,13 @@ class _HomeScreenState extends State<HomeScreen> {
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
             .collection('products')
-            .orderBy('createdAt', descending: true)
+            .orderBy('name')
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(kGreatGreen), // ✅ GREEN LOADING
+                valueColor: AlwaysStoppedAnimation<Color>(kGreatGreen),
                 strokeWidth: 3,
               ),
             );
@@ -274,10 +290,20 @@ class _HomeScreenState extends State<HomeScreen> {
             itemBuilder: (context, index) {
               final productDoc = products[index];
               final productData = productDoc.data() as Map<String, dynamic>;
+
+              // Support both URL and Asset images
+              final String imageType = productData['imageType'] ?? 'url';
+              final String imageUrl = productData['imageUrl'] ?? '';
+              final String imageAsset = productData['imageAsset'] ?? '';
+              final String productName = productData['name'] ?? 'No Name';
+              final double price = (productData['price'] ?? 0.0).toDouble();
+
               return ProductCard(
-                productName: productData['name'],
-                price: productData['price'],
-                imageUrl: productData['imageUrl'],
+                name: productName,
+                price: price,
+                imageUrl: imageUrl,
+                imageAsset: imageAsset,
+                imageType: imageType,
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -305,10 +331,10 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           }
           return Badge(
-            backgroundColor: kGreatGreen, // ✅ GREEN BADGE
+            backgroundColor: kGreatGreen,
             textColor: Colors.white,
             label: Text(
-              '$unreadCount',
+              unreadCount.toString(),
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -316,10 +342,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             isLabelVisible: unreadCount > 0,
             child: FloatingActionButton.extended(
-              backgroundColor: kGreatGreen, // ✅ GREEN FAB
+              backgroundColor: kGreatGreen,
               foregroundColor: Colors.white,
               icon: const Icon(
-                Icons.support_agent_rounded, // ✅ ROUNDED SUPPORT ICON
+                Icons.support_agent_rounded,
                 color: Colors.white,
                 size: 24,
               ),

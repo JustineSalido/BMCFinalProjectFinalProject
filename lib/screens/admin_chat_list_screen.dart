@@ -1,11 +1,10 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/screens/chat_screen.dart';
 import 'package:flutter/material.dart';
 
-
 class AdminChatListScreen extends StatelessWidget {
   const AdminChatListScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -13,7 +12,6 @@ class AdminChatListScreen extends StatelessWidget {
         title: const Text('Active Chats'),
       ),
       body: StreamBuilder<QuerySnapshot>(
-        // 1. Query all chats, sorted by last message
         stream: FirebaseFirestore.instance
             .collection('chats')
             .orderBy('lastMessageAt', descending: true)
@@ -39,8 +37,6 @@ class AdminChatListScreen extends StatelessWidget {
               final String userId = chatDoc.id;
               final String userEmail = chatData['userEmail'] ?? 'User ID: $userId';
               final String lastMessage = chatData['lastMessage'] ?? '...';
-
-              // 2. --- NEW: Get the admin's unread count ---
               final int unreadCount = chatData['unreadByAdminCount'] ?? 0;
 
               return ListTile(
@@ -51,15 +47,12 @@ class AdminChatListScreen extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-
-                // 3. --- NEW: Show a Badge on the trailing icon ---
                 trailing: unreadCount > 0
                     ? Badge(
                   label: Text('$unreadCount'),
                   child: const Icon(Icons.arrow_forward_ios),
                 )
                     : const Icon(Icons.arrow_forward_ios),
-
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -78,4 +71,3 @@ class AdminChatListScreen extends StatelessWidget {
     );
   }
 }
-

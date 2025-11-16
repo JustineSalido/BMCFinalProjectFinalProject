@@ -13,45 +13,32 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   final User? _user = FirebaseAuth.instance.currentUser;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  bool _hasMarkedAsRead = false;
 
-  void _markNotificationsAsRead(List<QueryDocumentSnapshot> docs) {
-    if (_hasMarkedAsRead) return;
-
-    final batch = _firestore.batch();
-    bool hasUnread = false;
-
-    for (var doc in docs) {
-      if (doc['isRead'] == false) {
-        batch.update(doc.reference, {'isRead': true});
-        hasUnread = true;
-      }
-    }
-
-    if (hasUnread) {
-      batch.commit().then((_) {
-        if (mounted) {
-          setState(() {
-            _hasMarkedAsRead = true;
-          });
-        }
-      });
-    } else {
-      _hasMarkedAsRead = true;
-    }
-  }
+  // ✅ REMOVED THE AUTO MARK AS READ LOGIC
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: const Text(
+          'Notifications',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: Colors.blue,
+        foregroundColor: Colors.white,
+        elevation: 0,
       ),
       body: _user == null
-          ? const Center(child: Text('Please log in.'))
+          ? const Center(
+        child: Text('Please log in.'),
+      )
           : StreamBuilder<QuerySnapshot>(
         stream: _firestore
-            .collection('notification')  // ← CHANGE TO SINGULAR
+            .collection('notifications')
             .where('userId', isEqualTo: _user!.uid)
             .orderBy('createdAt', descending: true)
             .snapshots(),
@@ -59,44 +46,63 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
+
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return const Center(child: Text('You have no notifications.'));
           }
 
           final docs = snapshot.data!.docs;
 
-          // Mark as read only once using post-frame callback
-          if (!_hasMarkedAsRead) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              _markNotificationsAsRead(docs);
-            });
-          }
-
           return ListView.builder(
+            padding: const EdgeInsets.all(16),
             itemCount: docs.length,
             itemBuilder: (context, index) {
               final data = docs[index].data() as Map<String, dynamic>;
-              final timestamp = (data['createdAt'] as Timestamp?);
-              final formattedDate = timestamp != null
-                  ? DateFormat('MM/dd/yy hh:mm a').format(timestamp.toDate())
-                  : '';
+              final timestamp = data['createdAt'] as Timestamp;
+              final formattedDate = DateFormat('MM/dd/yy hh:mm a').format(timestamp.toDate());
+              final isUnread = data['isRead'] == false;
 
-              final bool wasUnread = data['isRead'] == false;
-
-              return ListTile(
-                leading: wasUnread
-                    ? const Icon(Icons.circle, color: Colors.deepPurple, size: 12)
-                    : const Icon(Icons.circle_outlined, color: Colors.grey, size: 12),
-                title: Text(
-                  data['title'] ?? 'No Title',
-                  style: TextStyle(
-                    fontWeight: wasUnread ? FontWeight.bold : FontWeight.normal,
+              return Card(
+                elevation: 2,
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(16),
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: isUnread ? Colors.blue[50] : Colors.grey[200],
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      isUnread ? Icons.circle : Icons.circle_outlined,
+                      color: isUnread ? Colors.blue : Colors.grey,
+                      size: 12,
+                    ),
                   ),
+                  title: Text(
+                    data['title'] ?? 'No Title',
+                    style: TextStyle(
+                      fontWeight: isUnread ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(data['body'] ?? ''),
+                      const SizedBox(height: 4),
+                      Text(
+                        formattedDate,
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                  isThreeLine: true,
+                  // ✅ OPTIONAL: Manual mark as read on tap
+                  onTap: isUnread ? () {
+                    docs[index].reference.update({'isRead': true});
+                  } : null,
                 ),
-                subtitle: Text(
-                  '${data['body'] ?? ''}\n$formattedDate',
-                ),
-                isThreeLine: true,
               );
             },
           );

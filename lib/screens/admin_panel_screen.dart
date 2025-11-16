@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:ecommerce_app/screens/admin_order_screen.dart';
-import 'package:ecommerce_app/screens/admin_chat_list_screen.dart';
-
-// GREEN COLOR CONSTANTS
-const Color kGreatGreen = Color(0xFF10B981);
-const Color kLightGreen = Color(0xFF6EE7B7);
-const Color kRichBlack = Color(0xFF1D1F24);
-const Color kOffWhite = Color(0xFFF8F4F0);
+import 'admin_order_screen.dart';
+import 'admin_chat_list_screen.dart';
 
 class AdminPanelScreen extends StatefulWidget {
   const AdminPanelScreen({super.key});
@@ -17,325 +11,309 @@ class AdminPanelScreen extends StatefulWidget {
 }
 
 class _AdminPanelScreenState extends State<AdminPanelScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  final _priceController = TextEditingController();
-  final _imageUrlController = TextEditingController();
-  bool _isLoading = false;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final TextEditingController _productNameController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
+  final TextEditingController _imageUrlController = TextEditingController();
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    _priceController.dispose();
-    _imageUrlController.dispose();
-    super.dispose();
-  }
+  String _selectedImageType = 'url';
+  String _selectedAssetImage = 'assets/images/wireless_mouse.jpg';
 
-  Future<void> _uploadProduct() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      String imageUrl = _imageUrlController.text.trim();
-
-      await _firestore.collection('products').add({
-        'name': _nameController.text.trim(),
-        'description': _descriptionController.text.trim(),
-        'price': double.tryParse(_priceController.text.trim()) ?? 0.0,
-        'imageUrl': imageUrl,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Product uploaded successfully!'),
-          backgroundColor: kGreatGreen, // ✅ GREEN SUCCESS SNACKBAR
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
-
-      _formKey.currentState!.reset();
-      _nameController.clear();
-      _descriptionController.clear();
-      _priceController.clear();
-      _imageUrlController.clear();
-
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to upload product: $e'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
+  final List<String> _availableAssets = [
+    'assets/images/wireless_mouse.jpg',
+    'assets/images/mechanical_keyboard.jpg',
+    'assets/images/desk_lamp.jpg',
+    'assets/images/wireless_earbuds.jpg',
+    'assets/images/gaming_headset.jpg',
+    'assets/images/laptop_stand.jpg',
+    'assets/images/phone_holder.jpg',
+    'assets/images/smart_watch.jpg',
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kOffWhite, // ✅ GREEN THEME BACKGROUND
       appBar: AppBar(
-        title: const Text(
-          'Admin Panel',
-          style: TextStyle(
-            color: kRichBlack,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Colors.white, // ✅ WHITE APP BAR
-        foregroundColor: kGreatGreen, // ✅ GREEN BACK BUTTON
-        elevation: 0,
-        iconTheme: const IconThemeData(color: kGreatGreen), // ✅ GREEN ICONS
+        title: const Text('Admin Panel'),
+        backgroundColor: Colors.blue,
       ),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Manage All Orders Button
-              ElevatedButton.icon(
-                icon: const Icon(Icons.list_alt, color: Colors.white),
-                label: const Text(
-                  'Manage All Orders',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            // Admin Options
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.shopping_bag),
+                    title: const Text('Manage All Orders'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AdminOrderScreen(),
+                        ),
+                      );
+                    },
                   ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kGreatGreen, // ✅ GREEN BUTTON (was indigo)
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(Icons.chat),
+                    title: const Text('View User Chats'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AdminChatListScreen(),
+                        ),
+                      );
+                    },
                   ),
-                  elevation: 2,
-                ),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const AdminOrderScreen(),
-                    ),
-                  );
-                },
+                ],
               ),
+            ),
 
-              // View User Chats Button
-              const SizedBox(height: 10),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.chat_bubble_outline, color: Colors.white),
-                label: const Text(
-                  'View User Chats',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kLightGreen, // ✅ LIGHT GREEN BUTTON (was blue)
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 2,
-                ),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const AdminChatListScreen(),
-                    ),
-                  );
-                },
-              ),
+            const SizedBox(height: 20),
 
-              const Divider(height: 30, thickness: 1, color: Colors.white),
+            // Add New Product Section
+            const Text(
+              'Add New Product',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
 
-              // Add New Product Title
-              Text(
-                'Add New Product',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: kGreatGreen, // ✅ GREEN TITLE
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 10),
-
-              // Product Form
-              Form(
-                key: _formKey,
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Image URL field
-                    TextFormField(
-                      controller: _imageUrlController,
-                      decoration: InputDecoration(
-                        labelText: 'Image URL',
-                        labelStyle: const TextStyle(color: kGreatGreen),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: kLightGreen),
+                    // Image Type Selection
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ListTile(
+                            title: const Text('URL Image'),
+                            leading: Radio<String>(
+                              value: 'url',
+                              groupValue: _selectedImageType,
+                              onChanged: (String? value) {
+                                setState(() {
+                                  _selectedImageType = value!;
+                                });
+                              },
+                            ),
+                          ),
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: kGreatGreen, width: 2.0),
+                        Expanded(
+                          child: ListTile(
+                            title: const Text('Local Image'),
+                            leading: Radio<String>(
+                              value: 'asset',
+                              groupValue: _selectedImageType,
+                              onChanged: (String? value) {
+                                setState(() {
+                                  _selectedImageType = value!;
+                                });
+                              },
+                            ),
+                          ),
                         ),
-                        prefixIcon: const Icon(Icons.image, color: kGreatGreen),
-                        filled: true,
-                        fillColor: Colors.white,
-                      ),
-                      keyboardType: TextInputType.url,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter an image URL';
-                        }
-                        if (!value.startsWith('http')) {
-                          return 'Please enter a valid URL (e.g., http://...)';
-                        }
-                        return null;
-                      },
+                      ],
                     ),
+
+                    // Image Preview
+                    Container(
+                      height: 150,
+                      width: 150,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: _buildImagePreview(),
+                    ),
+
                     const SizedBox(height: 16),
 
-                    // Product Name field
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: InputDecoration(
+                    // URL Input
+                    if (_selectedImageType == 'url') ...[
+                      TextField(
+                        controller: _imageUrlController,
+                        decoration: const InputDecoration(
+                          labelText: 'Image URL',
+                          border: OutlineInputBorder(),
+                          hintText: 'https://example.com/image.jpg',
+                        ),
+                        onChanged: (value) {
+                          setState(() {});
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+
+                    // Asset Selection
+                    if (_selectedImageType == 'asset') ...[
+                      DropdownButtonFormField<String>(
+                        value: _selectedAssetImage,
+                        decoration: const InputDecoration(
+                          labelText: 'Select Local Image',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: _availableAssets.map((String assetPath) {
+                          return DropdownMenuItem<String>(
+                            value: assetPath,
+                            child: Text(assetPath.split('/').last),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _selectedAssetImage = newValue!;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+
+                    // Product Name
+                    TextField(
+                      controller: _productNameController,
+                      decoration: const InputDecoration(
                         labelText: 'Product Name',
-                        labelStyle: const TextStyle(color: kGreatGreen),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: kLightGreen),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: kGreatGreen, width: 2.0),
-                        ),
-                        prefixIcon: const Icon(Icons.shopping_bag, color: kGreatGreen),
-                        filled: true,
-                        fillColor: Colors.white,
+                        border: OutlineInputBorder(),
                       ),
-                      validator: (value) =>
-                      value == null || value.isEmpty ? 'Please enter a name' : null,
                     ),
+
                     const SizedBox(height: 16),
 
-                    // Description field
-                    TextFormField(
+                    // Description
+                    TextField(
                       controller: _descriptionController,
-                      decoration: InputDecoration(
-                        labelText: 'Description',
-                        labelStyle: const TextStyle(color: kGreatGreen),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: kLightGreen),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: kGreatGreen, width: 2.0),
-                        ),
-                        prefixIcon: const Icon(Icons.description, color: kGreatGreen),
-                        filled: true,
-                        fillColor: Colors.white,
-                      ),
                       maxLines: 3,
-                      validator: (value) =>
-                      value == null || value.isEmpty ? 'Please enter a description' : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Description',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
+
                     const SizedBox(height: 16),
 
-                    // Price field
-                    TextFormField(
+                    // Price
+                    TextField(
                       controller: _priceController,
-                      decoration: InputDecoration(
-                        labelText: 'Price',
-                        labelStyle: const TextStyle(color: kGreatGreen),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: kLightGreen),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: kGreatGreen, width: 2.0),
-                        ),
-                        prefixIcon: const Icon(Icons.attach_money, color: kGreatGreen),
-                        filled: true,
-                        fillColor: Colors.white,
-                      ),
                       keyboardType: TextInputType.number,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter a price';
-                        }
-                        if (double.tryParse(value) == null) {
-                          return 'Please enter a valid number';
-                        }
-                        return null;
-                      },
+                      decoration: const InputDecoration(
+                        labelText: 'Price (₱)',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
+
                     const SizedBox(height: 20),
 
                     // Upload Button
-                    ElevatedButton(
+                    ElevatedButton.icon(
+                      onPressed: _uploadProduct,
+                      icon: const Icon(Icons.upload),
+                      label: const Text('Upload Product'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: kGreatGreen, // ✅ GREEN UPLOAD BUTTON
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        elevation: 2,
-                      ),
-                      onPressed: _isLoading ? null : _uploadProduct,
-                      child: _isLoading
-                          ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      )
-                          : const Text(
-                        'Upload Product',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  Widget _buildImagePreview() {
+    if (_selectedImageType == 'url' && _imageUrlController.text.isNotEmpty) {
+      return Image.network(
+        _imageUrlController.text,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => const Icon(Icons.error),
+      );
+    } else if (_selectedImageType == 'asset') {
+      return Image.asset(
+        _selectedAssetImage,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => const Icon(Icons.error),
+      );
+    } else {
+      return const Icon(Icons.image, size: 50, color: Colors.grey);
+    }
+  }
+
+  void _uploadProduct() async {
+    final String name = _productNameController.text.trim();
+    final String description = _descriptionController.text.trim();
+    final String priceText = _priceController.text.trim();
+
+    // Validation
+    if (name.isEmpty || description.isEmpty || priceText.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill all fields')),
+      );
+      return;
+    }
+
+    if (_selectedImageType == 'url' && _imageUrlController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter image URL')),
+      );
+      return;
+    }
+
+    // Prepare product data
+    Map<String, dynamic> productData = {
+      'name': name,
+      'description': description,
+      'price': double.parse(priceText),
+      'imageUrl': _selectedImageType == 'url'
+          ? _imageUrlController.text
+          : _selectedAssetImage,
+      'category': 'Electronics',
+      'stock': 50,
+      'isAvailable': true,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+
+    // Upload to Firebase
+    try {
+      await FirebaseFirestore.instance.collection('products').add(productData);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('✅ Product uploaded successfully!')),
+      );
+
+      // Clear form
+      _clearForm();
+
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('❌ Error uploading product: $e')),
+      );
+    }
+  }
+
+  void _clearForm() {
+    _productNameController.clear();
+    _descriptionController.clear();
+    _priceController.clear();
+    _imageUrlController.clear();
+    setState(() {
+      _selectedImageType = 'url';
+      _selectedAssetImage = _availableAssets.first;
+    });
+  }
+
+  @override
+  void dispose() {
+    _productNameController.dispose();
+    _descriptionController.dispose();
+    _priceController.dispose();
+    _imageUrlController.dispose();
+    super.dispose();
   }
 }

@@ -12,25 +12,22 @@ class AdminOrderScreen extends StatefulWidget {
 class _AdminOrderScreenState extends State<AdminOrderScreen> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // 1. MODIFY this function to accept userId
   Future<void> _updateOrderStatus(String orderId, String newStatus, String userId) async {
     try {
-      // 2. This part is the same (update the order)
+      // Update the order
       await _firestore.collection('orders').doc(orderId).update({
         'status': newStatus,
       });
 
-      // 3. --- ADD THIS NEW LOGIC ---
-      //    Create a new notifications document
-      await _firestore.collection('notifications').add({  // ← CHANGED TO SINGULAR
-        'userId': userId, // 4. The user this notifications is for
+      // Create notification
+      await _firestore.collection('notifications').add({
+        'userId': userId,
         'title': 'Order Status Updated',
         'body': 'Your order ($orderId) has been updated to "$newStatus".',
         'orderId': orderId,
         'createdAt': FieldValue.serverTimestamp(),
-        'isRead': false, // 5. Mark it as unread
+        'isRead': false,
       });
-      // --- END OF NEW LOGIC ---
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -43,7 +40,6 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
     }
   }
 
-  // 1. MODIFY this function to accept userId
   void _showStatusDialog(String orderId, String currentStatus, String userId) {
     showDialog(
       context: context,
@@ -59,7 +55,6 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
                 title: Text(status),
                 trailing: currentStatus == status ? const Icon(Icons.check) : null,
                 onTap: () {
-                  // 2. PASS userId to our update function
                   _updateOrderStatus(orderId, status, userId);
                   Navigator.of(dialogContext).pop();
                 },
@@ -141,7 +136,6 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
                     status == 'Delivered' ? Colors.green : Colors.red,
                   ),
                   onTap: () {
-                    // 3. PASS userId from the order data to our dialog
                     _showStatusDialog(order.id, status, userId);
                   },
                 ),
@@ -153,4 +147,3 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
     );
   }
 }
-
